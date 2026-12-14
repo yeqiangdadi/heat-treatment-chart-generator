@@ -262,13 +262,13 @@ function drawTempLabels(g, rr) {
     for (const T of vals) {
       const r = T === 0 ? r0 + R * 0.045 : rr(T);
       const w = ctx.measureText(String(T)).width;
-      const gap = U * 1.0, pad = U * 0.8, vpad = T === 0 ? U * 0.45 : U * 0.75;
+      const gap = U * 1.0, pad = size * 0.12;
       const tx = -(w / 2 + gap);
       ctx.save();
       ctx.translate(cx + r * Math.cos(a), cy + r * Math.sin(a));
       ctx.rotate(a - Math.PI / 2);
       ctx.fillStyle = "#fff";
-      ctx.fillRect(tx - w / 2 - pad, -size * 0.60 - vpad, w + 2 * pad, size * 1.20 + 2 * vpad);
+      ctx.fillRect(tx - w / 2 - pad, -size * 0.45, w + 2 * pad, size * 0.90);
       ctx.fillStyle = "#4f4f4f";
       ctx.fillText(String(T), tx, 0);
       ctx.restore();

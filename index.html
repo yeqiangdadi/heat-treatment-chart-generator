@@ -231,7 +231,7 @@ function drawPaper(g) {
   circle(cx, cy, R);
   ctx.stroke();
 
-  for (let m = 0; m < 1440; m += 10) {
+  for (let m = 0; m < 1440; m += 15) {
     const a = Math.PI - (m / 60) * Math.PI / 12;
     const hour = m % 60 === 0;
     ctx.strokeStyle = hour ? "#5f5f5f" : "#8a8a8a";
@@ -269,7 +269,7 @@ function drawTempLabels(g, rr) {
       ctx.rotate(a - Math.PI / 2);
       ctx.fillStyle = "#fff";
       ctx.fillRect(-w / 2 - pad, off - size * 0.45, w + 2 * pad, size * 0.90);
-      ctx.fillStyle = "#4f4f4f";
+      ctx.fillStyle = "#222";
       ctx.fillText(String(T), 0, off);
       ctx.restore();
     }

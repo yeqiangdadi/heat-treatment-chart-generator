@@ -43,6 +43,7 @@
   .chk{display:flex;align-items:center;gap:7px;margin:0 0 10px;color:#59616b;font-size:12.5px;cursor:pointer}
   .chk input{width:15px;height:15px;accent-color:var(--accent)}
   .hint{color:var(--muted);font-size:11.5px;line-height:1.5;margin:8px 0 0}
+  .pen{display:inline-block;width:16px;height:3px;border-radius:2px;background:#c62828;vertical-align:middle;margin-right:5px}
 </style>
 </head>
 <body>
@@ -66,35 +67,68 @@
     </section>
 
     <section>
-      <h2>工艺参数</h2>
+      <h2>第一组 · 淬火</h2>
       <div>
-        <label class="f"><span>开始时刻</span><input id="startTime" type="time" value="13:20"></label>
-        <label class="f"><span>装炉温度</span><input id="t0" type="number" value="200"><i>℃</i></label>
-        <label class="f"><span>升温速率</span><input id="rate" type="number" value="200"><i>℃/h</i></label>
-        <label class="f"><span>保温温度</span><input id="th" type="number" value="1080"><i>℃</i></label>
-        <label class="f"><span>保温时间</span><input id="hold" type="number" value="20"><i>min</i></label>
-        <label class="f"><span>冷却到</span><input id="coolTo" type="number" value="40"><i>℃</i></label>
+        <label class="f"><span>开始时刻</span><input id="start1" type="time" value="13:20"></label>
+        <label class="f"><span>装炉温度</span><input id="t01" type="number" value="200"><i>℃</i></label>
+        <label class="f"><span>升温速率</span><input id="rate1" type="number" value="200"><i>℃/h</i></label>
+        <label class="f"><span>保温温度</span><input id="th1" type="number" value="1080"><i>℃</i></label>
+        <label class="f"><span>保温时间</span><input id="hold1" type="number" value="20"><i>min</i></label>
+        <label class="f"><span>冷却到</span><input id="coolTo1" type="number" value="40"><i>℃</i></label>
       </div>
       <label class="f"><span>冷却方式</span>
-        <select id="cool">
+        <select id="cool1">
           <option value="water">水冷（2 min）</option>
           <option value="air">空冷 / 按速率</option>
         </select>
       </label>
-      <label class="f"><span>冷却速度</span><input id="coolRate" type="number" value="30"><i>℃/min</i></label>
-      <button id="gen" class="primary">按工艺生成曲线</button>
+      <label class="f"><span>冷却速度</span><input id="coolRate1" type="number" value="30"><i>℃/min</i></label>
+      <button id="gen1" class="primary">按第一组工艺生成</button>
     </section>
 
     <section>
-      <h2>曲线数据 <small>时刻 / 温度</small></h2>
+      <h2>第一组曲线数据 <small>时刻 / 温度</small></h2>
       <table>
         <thead><tr><th>时刻</th><th>温度 ℃</th><th></th></tr></thead>
-        <tbody id="rows"></tbody>
+        <tbody id="rows1"></tbody>
       </table>
       <div class="btnrow">
-        <button id="add">+ 加一行</button>
-        <button id="clear">清空</button>
+        <button id="add1">+ 加一行</button>
+        <button id="clear1">清空</button>
       </div>
+    </section>
+
+    <section>
+      <h2>第二组 · 回火</h2>
+      <div>
+        <label class="f"><span>开始时刻</span><input id="start2" type="time" value="18:40"></label>
+        <label class="f"><span>装炉温度</span><input id="t02" type="number" value="40"><i>℃</i></label>
+        <label class="f"><span>升温速率</span><input id="rate2" type="number" value="250"><i>℃/h</i></label>
+        <label class="f"><span>保温温度</span><input id="th2" type="number" value="620"><i>℃</i></label>
+        <label class="f"><span>保温时间</span><input id="hold2" type="number" value="120"><i>min</i></label>
+        <label class="f"><span>冷却到</span><input id="coolTo2" type="number" value="40"><i>℃</i></label>
+      </div>
+      <label class="f"><span>冷却方式</span>
+        <select id="cool2">
+          <option value="water">水冷（2 min）</option>
+          <option value="air">空冷 / 按速率</option>
+        </select>
+      </label>
+      <label class="f"><span>冷却速度</span><input id="coolRate2" type="number" value="25"><i>℃/min</i></label>
+      <button id="gen2" class="primary">按第二组工艺生成</button>
+    </section>
+
+    <section>
+      <h2>第二组曲线数据 <small>时刻 / 温度</small></h2>
+      <table>
+        <thead><tr><th>时刻</th><th>温度 ℃</th><th></th></tr></thead>
+        <tbody id="rows2"></tbody>
+      </table>
+      <div class="btnrow">
+        <button id="add2">+ 加一行</button>
+        <button id="clear2">清空</button>
+      </div>
+      <p class="hint"><span class="pen"></span>两组曲线用同一支红笔画在同一张记录纸上；第二组清空则不画。</p>
     </section>
 
     <section>
@@ -116,19 +150,36 @@ const $ = s => document.querySelector(s);
 const cv = $("#cv");
 const ctx = cv.getContext("2d");
 const FONT = '"Arial Narrow",Arial,"Microsoft YaHei",sans-serif';
-const HAND = '"KaiTi","STKaiti","Microsoft YaHei",serif';
+const CURVE = "#c62828";
+
+const groupDefaults = [
+  {
+    startTime: "13:20", t0: 200, rate: 200, th: 1080, hold: 20,
+    cool: "water", coolTo: 40, coolRate: 30,
+    rows: [
+      { t: "13:20", T: 200 },
+      { t: "17:44", T: 1080 },
+      { t: "18:04", T: 1080 },
+      { t: "18:06", T: 40 },
+    ],
+  },
+  {
+    startTime: "18:40", t0: 40, rate: 250, th: 620, hold: 120,
+    cool: "air", coolTo: 40, coolRate: 25,
+    rows: [
+      { t: "18:40", T: 40 },
+      { t: "20:59", T: 620 },
+      { t: "22:59", T: 620 },
+      { t: "23:22", T: 40 },
+    ],
+  },
+];
+const clone = o => JSON.parse(JSON.stringify(o));
 
 const state = {
   sheet: "a4", dia: 190, dpi: 300, blank: false,
-  startTime: "13:20", t0: 200, rate: 200, th: 1080, hold: 20,
-  cool: "water", coolTo: 40, coolRate: 30,
   batch: "081260513-03", date: "2026/05/13",
-  rows: [
-    { t: "13:20", T: 200 },
-    { t: "17:44", T: 1080 },
-    { t: "18:04", T: 1080 },
-    { t: "18:06", T: 40 },
-  ],
+  groups: [clone(groupDefaults[0]), clone(groupDefaults[1])],
 };
 
 /* ---------- 时间 ---------- */
@@ -179,10 +230,6 @@ function drawPaper(g) {
   ctx.lineWidth = 0.36 * U;
   circle(cx, cy, R);
   ctx.stroke();
-  ctx.strokeStyle = "#a0a0a0";
-  ctx.lineWidth = 0.08 * U;
-  circle(cx, cy, R * 1.09);
-  ctx.stroke();
 
   for (let m = 0; m < 1440; m += 10) {
     const a = Math.PI - (m / 60) * Math.PI / 12;
@@ -232,14 +279,14 @@ function drawTempLabels(g, rr) {
 
 function drawHourLabels(g) {
   const { cx, cy, R } = g;
-  const rad = R * 1.052;
-  const size = R * 0.036;
+  const rad = R * 1.055;
+  const size = R * 0.044;
   ctx.save();
-  ctx.font = `700 ${size}px Arial,"Microsoft YaHei",sans-serif`;
+  ctx.font = `600 ${size}px Arial,"Microsoft YaHei",sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "#3d3d3d";
-  for (let h = 1; h <= 24; h++) {
+  ctx.fillStyle = "#333";
+  for (let h = 0; h < 24; h++) {
     const a = Math.PI - h * Math.PI / 12;
     ctx.save();
     ctx.translate(cx + rad * Math.cos(a), cy + rad * Math.sin(a));
@@ -288,8 +335,8 @@ function drawHub(g) {
 }
 
 /* ---------- 数据曲线 ---------- */
-function series() {
-  const rows = state.rows
+function series(group) {
+  const rows = group.rows
     .map(r => ({ t: parseTime(r.t), T: Number(r.T) }))
     .filter(r => r.t != null && isFinite(r.T));
   if (rows.length < 2) return [];
@@ -303,8 +350,7 @@ function series() {
   return out;
 }
 
-function drawCurve(g) {
-  const pts = series();
+function drawCurve(g, pts) {
   if (pts.length < 2) return;
   const { cx, cy, R, r0, U } = g;
   const dense = [];
@@ -318,7 +364,7 @@ function drawCurve(g) {
   }
   dense.push(pts[pts.length - 1]);
   ctx.save();
-  ctx.strokeStyle = "#2e2e2e";
+  ctx.strokeStyle = CURVE;
   ctx.lineWidth = 0.5 * U;
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
@@ -333,6 +379,10 @@ function drawCurve(g) {
   ctx.restore();
 }
 
+function drawCurves(g) {
+  for (const group of state.groups) drawCurve(g, series(group));
+}
+
 /* ---------- 主绘制 ---------- */
 function draw() {
   const L = layout();
@@ -343,51 +393,62 @@ function draw() {
   ctx.fillRect(0, 0, L.W, L.H);
   const g = { cx: L.cx, cy: L.cy, R: L.R, U: L.U, r0: L.R * 0.165 };
   drawPaper(g);
-  if (!state.blank) drawCurve(g);
+  if (!state.blank) drawCurves(g);
   drawHub(g);
 }
 
 /* ---------- 表格 ---------- */
-function renderRows() {
-  const tb = $("#rows");
+function renderRows(i) {
+  const tb = $("#rows" + (i + 1));
+  const rows = state.groups[i].rows;
   tb.innerHTML = "";
-  state.rows.forEach((r, i) => {
+  rows.forEach((r, j) => {
     const tr = document.createElement("tr");
     tr.innerHTML =
       `<td><input class="t" type="time" step="60" value="${r.t}"></td>
        <td><input class="T" type="number" step="1" value="${r.T}"></td>
        <td class="del"><button title="删除">×</button></td>`;
-    tr.querySelector(".t").addEventListener("input", e => { state.rows[i].t = e.target.value; save(); draw(); });
-    tr.querySelector(".T").addEventListener("input", e => { state.rows[i].T = +e.target.value; save(); draw(); });
-    tr.querySelector(".del").addEventListener("click", () => { state.rows.splice(i, 1); renderRows(); save(); draw(); });
+    tr.querySelector(".t").addEventListener("input", e => { rows[j].t = e.target.value; save(); draw(); });
+    tr.querySelector(".T").addEventListener("input", e => { rows[j].T = +e.target.value; save(); draw(); });
+    tr.querySelector(".del").addEventListener("click", () => { rows.splice(j, 1); renderRows(i); save(); draw(); });
     tb.appendChild(tr);
   });
 }
 
 /* ---------- 工艺生成 ---------- */
-function num(id) { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; }
+const groupEls = ["1", "2"].map(s => ({
+  startTime: $("#start" + s), t0: $("#t0" + s), rate: $("#rate" + s), th: $("#th" + s),
+  hold: $("#hold" + s), cool: $("#cool" + s), coolTo: $("#coolTo" + s), coolRate: $("#coolRate" + s),
+}));
+const num = el => { const v = parseFloat(el.value); return isFinite(v) ? v : 0; };
 
-function generate() {
-  const st = parseTime($("#startTime").value);
-  if (st == null) return alert("开始时刻格式应为 HH:MM");
-  const t0 = num("#t0"), th = num("#th"), rate = num("#rate"), hold = num("#hold");
-  const coolTo = num("#coolTo"), coolRate = num("#coolRate");
-  if (th <= t0) return alert("保温温度应高于装炉温度");
-  if (rate <= 0) return alert("升温速率应大于 0");
+function syncGroup(i) {
+  const g = state.groups[i], el = groupEls[i];
+  for (const k of Object.keys(el)) el[k].value = g[k];
+}
+
+function generate(i) {
+  const g = state.groups[i], el = groupEls[i], name = i ? "第二组" : "第一组";
+  const st = parseTime(el.startTime.value);
+  if (st == null) return alert(name + "开始时刻格式应为 HH:MM");
+  const t0 = num(el.t0), th = num(el.th), rate = num(el.rate), hold = num(el.hold);
+  const coolTo = num(el.coolTo), coolRate = num(el.coolRate);
+  if (th <= t0) return alert(name + "：保温温度应高于装炉温度");
+  if (rate <= 0) return alert(name + "：升温速率应大于 0");
 
   const heatMin = Math.max(1, Math.round((th - t0) / rate * 60));
   const arr = st + heatMin;
   const holdEnd = arr + hold;
-  const coolMin = $("#cool").value === "water"
+  const coolMin = el.cool.value === "water"
     ? 2
     : Math.max(1, Math.round((th - coolTo) / Math.max(0.1, coolRate)));
-  state.rows = [
+  g.rows = [
     { t: fmtTime(st), T: t0 },
     { t: fmtTime(arr), T: th },
     { t: fmtTime(holdEnd), T: th },
     { t: fmtTime(holdEnd + coolMin), T: coolTo },
   ];
-  renderRows();
+  renderRows(i);
   save();
   draw();
 }
@@ -446,13 +507,11 @@ async function exportPNG() {
 }
 
 /* ---------- 绑定 ---------- */
-const binders = [
+const topBinders = [
   ["sheet", "value"], ["dia", "number"], ["dpi", "number"],
-  ["startTime", "value"], ["t0", "number"], ["rate", "number"], ["th", "number"],
-  ["hold", "number"], ["cool", "value"], ["coolTo", "number"], ["coolRate", "number"],
   ["batch", "value"], ["date", "value"], ["blank", "checked"],
 ];
-binders.forEach(([id, kind]) => {
+topBinders.forEach(([id, kind]) => {
   const el = $("#" + id);
   el.addEventListener("input", () => {
     state[id] = kind === "number" ? +el.value : kind === "checked" ? el.checked : el.value;
@@ -460,37 +519,72 @@ binders.forEach(([id, kind]) => {
     draw();
   });
 });
-$("#gen").addEventListener("click", generate);
 $("#export").addEventListener("click", exportPNG);
-$("#add").addEventListener("click", () => {
-  const last = state.rows[state.rows.length - 1] || { t: "08:00", T: 20 };
-  state.rows.push({ t: last.t, T: last.T });
-  renderRows(); save(); draw();
-});
-$("#clear").addEventListener("click", () => { state.rows = []; renderRows(); save(); draw(); });
+
+function bindGroup(i) {
+  const g = state.groups[i], el = groupEls[i];
+  for (const k of Object.keys(el)) {
+    const node = el[k];
+    node.addEventListener("input", () => {
+      g[k] = node.type === "number" ? +node.value : node.value;
+      save();
+      draw();
+    });
+  }
+  $("#gen" + (i + 1)).addEventListener("click", () => generate(i));
+  $("#add" + (i + 1)).addEventListener("click", () => {
+    const last = g.rows[g.rows.length - 1] || { t: "08:00", T: 20 };
+    g.rows.push({ t: last.t, T: last.T });
+    renderRows(i); save(); draw();
+  });
+  $("#clear" + (i + 1)).addEventListener("click", () => { g.rows = []; renderRows(i); save(); draw(); });
+}
 
 /* ---------- 本地保存 ---------- */
-const KEY = "ht-chart-v1";
+const KEY = "ht-chart-v2";
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
 }
+
+function applyState(s) {
+  if (!s || typeof s !== "object") return;
+  for (const k of ["sheet", "dia", "dpi", "blank", "batch", "date"]) {
+    if (k in s) state[k] = s[k];
+  }
+  if (Array.isArray(s.groups)) {
+    s.groups.slice(0, 2).forEach((g, i) => {
+      state.groups[i] = Object.assign(clone(groupDefaults[i]), g);
+    });
+  }
+}
+
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return;
-    const s = JSON.parse(raw);
-    Object.assign(state, s);
-    for (const [id] of binders) {
-      const el = $("#" + id);
-      if (!el) continue;
-      if (el.type === "checkbox") el.checked = !!state[id];
-      else el.value = state[id];
+    if (raw) {
+      applyState(JSON.parse(raw));
+    } else {
+      const old = JSON.parse(localStorage.getItem("ht-chart-v1") || "null");
+      if (old) {
+        applyState(old);
+        const g = state.groups[0];
+        for (const k of ["startTime", "t0", "rate", "th", "hold", "cool", "coolTo", "coolRate"]) {
+          if (k in old) g[k] = old[k];
+        }
+        if (Array.isArray(old.rows)) g.rows = old.rows.map(r => ({ t: r.t, T: r.T }));
+      }
     }
   } catch (e) {}
+  for (const [id, kind] of topBinders) {
+    const el = $("#" + id);
+    if (kind === "checked") el.checked = !!state[id];
+    else el.value = state[id];
+  }
+  for (let i = 0; i < 2; i++) syncGroup(i);
 }
 
 load();
-renderRows();
+for (let i = 0; i < 2; i++) { bindGroup(i); renderRows(i); }
 draw();
 
 const params = new URLSearchParams(location.search);
@@ -498,7 +592,6 @@ if (params.has("blank")) {
   state.blank = true;
   $("#blank").checked = true;
   draw();
-  renderRows();
 }
 if (params.has("bare")) {
   $("#panel").style.display = "none";

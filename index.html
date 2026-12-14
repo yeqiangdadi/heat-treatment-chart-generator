@@ -279,19 +279,24 @@ function drawTempLabels(g, rr) {
 
 function drawHourLabels(g) {
   const { cx, cy, R } = g;
-  const rad = R * 1.025;
-  const size = R * 0.040;
+  const rad = R;
+  const size = R * 0.048;
   ctx.save();
   ctx.font = `600 ${size}px Arial,"Microsoft YaHei",sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "#333";
   for (let h = 0; h < 24; h++) {
     const a = Math.PI - h * Math.PI / 12;
+    const label = String(h);
+    const w = ctx.measureText(label).width;
+    const padX = size * 0.10, padY = size * 0.06;
     ctx.save();
     ctx.translate(cx + rad * Math.cos(a), cy + rad * Math.sin(a));
     ctx.rotate(a - Math.PI / 2);
-    ctx.fillText(String(h), 0, 0);
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(-w / 2 - padX, -size * 0.58 - padY, w + 2 * padX, size * 1.16 + 2 * padY);
+    ctx.fillStyle = "#333";
+    ctx.fillText(label, 0, 0);
     ctx.restore();
   }
   ctx.restore();
